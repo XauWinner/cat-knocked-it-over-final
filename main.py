@@ -1,9 +1,9 @@
-"""Write one funny line: the excuse the cat gave for knocking it over.
+"""Write one funny line: a cat's excuse for knocking something over.
 
-Gate (sealed scorer): /output/entry.txt must be UTF-8 text of 1 to 280
-characters, not only white space. The guard below enforces the stricter
-entry contract before anything is written: exactly one line, at most 280
-characters, no trailing newline.
+The sealed gate reads /output/entry.txt as UTF-8 holding between 1 and
+280 characters that are not whitespace alone. This program enforces a
+stricter contract on itself before writing: exactly one line, at most
+280 characters, and no trailing newline at the end of the file.
 """
 
 import sys
@@ -11,25 +11,27 @@ from pathlib import Path
 
 MAX_CHARS = 280
 OUTPUT_PATH = Path("/output/entry.txt")
-
 LINE = "Your new boyfriend took my chair, ate my tuna, and called me 'chief' 3 times, so I knocked his keys behind the fridge. He lives here now."
 
 
-def validate(text: str) -> str:
-    """Return text unchanged if it passes the gate, else raise ValueError."""
+def validate(text):
+    """Return text unchanged, or raise ValueError if it breaks the gate."""
     if not isinstance(text, str):
         raise ValueError("entry must be a string")
     if "\n" in text or "\r" in text:
-        raise ValueError("entry must be exactly one line, no newline")
+        raise ValueError("entry must be exactly one line, with no newline")
     if not text.strip():
-        raise ValueError("entry must not be empty or only white space")
+        raise ValueError("entry must not be empty or whitespace only")
     if len(text) > MAX_CHARS:
-        raise ValueError(f"entry is {len(text)} characters, over the {MAX_CHARS} cap")
-    text.encode("utf-8")  # raises UnicodeEncodeError if not encodable
+        raise ValueError(
+            f"entry is {len(text)} characters, over the {MAX_CHARS} character cap"
+        )
+    text.encode("utf-8")
     return text
 
 
-def main() -> None:
+def main():
+    """Validate the line, then write it to the output file and stdout."""
     line = validate(LINE)
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_PATH.write_text(line, encoding="utf-8")
